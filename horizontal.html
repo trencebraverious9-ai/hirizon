@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trence News Blog</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{
+background:linear-gradient(135deg,#ff7a18,#000);
+min-height:100vh;
+color:#fff;
+overflow-x:hidden;
+}
+
+/* HEADER */
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 30px;
+background:rgba(0,0,0,.6);
+backdrop-filter:blur(10px);
+position:sticky;
+top:0;
+z-index:100;
+}
+.menu{font-size:28px;cursor:pointer;color:#ff7a18}
+
+/* SIDEBAR */
+.sidebar{
+position:fixed;
+top:0;right:-280px;
+width:280px;height:100%;
+background:rgba(0,0,0,.95);
+padding:25px;
+transition:.4s;
+z-index:1000;
+}
+.sidebar.active{right:0}
+.sidebar button{
+width:100%;
+padding:12px;
+margin-bottom:10px;
+border:none;
+border-radius:6px;
+background:#ff7a18;
+font-weight:600;
+cursor:pointer;
+}
+
+/* OVERLAY */
+.overlay{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+z-index:900;
+}
+.overlay.active{display:block}
+
+/* SEARCH */
+.search{
+margin:20px;
+}
+.search input{
+width:100%;
+padding:12px;
+border-radius:8px;
+border:none;
+outline:none;
+}
+
+/* AUTO SLIDER */
+.slider{
+display:flex;
+overflow:hidden;
+margin:20px;
+}
+.slide{
+min-width:100%;
+transition:.6s;
+}
+
+/* NEWS GRID */
+.news-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:20px;
+padding:20px;
+}
+.news-card{
+background:rgba(255,255,255,.12);
+backdrop-filter:blur(10px);
+border-radius:14px;
+overflow:hidden;
+cursor:pointer;
+transition:.3s;
+}
+.news-card:hover{transform:translateY(-8px)}
+.news-card img{
+width:100%;
+height:160px;
+object-fit:cover;
+}
+.news-card .content{padding:15px}
+.news-card .content a{
+color:#ff7a18;
+font-weight:600;
+text-decoration:none;
+}
+
+/* MODAL */
+.modal{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,.7);
+justify-content:center;
+align-items:center;
+z-index:2000;
+}
+.modal-content{
+background:rgba(0,0,0,.9);
+padding:25px;
+border-radius:14px;
+max-width:600px;
+width:90%;
+}
+.modal-content img{
+width:100%;
+border-radius:10px;
+margin-bottom:15px;
+}
+.close{float:right;cursor:pointer;font-size:20px}
+
+/* ANIMATION */
+@keyframes fadeUp{
+from{opacity:0;transform:translateY(30px)}
+to{opacity:1;transform:translateY(0)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>Trence News</h2>
+<div class="menu" onclick="toggleMenu()">☰</div>
+</header>
+
+<div class="sidebar" id="sidebar">
+<button onclick="filterCategory('local')">🇰🇪 Local</button>
+<button onclick="filterCategory('sports')">⚽ Sports</button>
+<button onclick="filterCategory('global')">🌍 Global</button>
+</div>
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+
+<div class="search">
+<input type="text" placeholder="Search news..." onkeyup="searchNews(this.value)">
+</div>
+
+<!-- AUTO SLIDER -->
+<div class="slider" id="slider"></div>
+
+<!-- NEWS GRID -->
+<div class="news-grid" id="newsGrid"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="modal-content">
+<span class="close" onclick="closeModal()">✖</span>
+<img id="modalImg">
+<h3 id="modalTitle"></h3>
+<p id="modalText"></p>
+</div>
+</div>
+
+<script>
+/* MENU */
+const sidebar=document.getElementById("sidebar");
+const overlay=document.getElementById("overlay");
+function toggleMenu(){
+sidebar.classList.toggle("active");
+overlay.classList.toggle("active");
+}
+function closeMenu(){
+sidebar.classList.remove("active");
+overlay.classList.remove("active");
+}
+
+/* NEWS DATA */
+let index=0;
+const news=[
+{
+cat:"local",
+title:"Rising Human–Wildlife Conflict in Kenya",
+img:"https://images.unsplash.com/photo-1584447128309-b66b7a4d1b13",
+summary:"Protests erupt as communities demand action on wildlife attacks.",
+fullText:"Several communities across Kenya have staged demonstrations following an increase in human–wildlife conflict, particularly involving elephants. Residents say farms, homes, and lives are at risk due to insufficient wildlife management measures. Conservation authorities have promised to deploy rapid-response teams and reinforce fencing in high-risk areas.",
+link:"https://apnews.com"
+},
+{
+cat:"sports",
+title:"Harambee Stars Intensify Training Ahead of Qualifiers",
+img:"https://images.unsplash.com/photo-1517649763962-0c623066013b",
+summary:"The national team steps up preparations for upcoming matches.",
+fullText:"Kenya’s national football team, Harambee Stars, has intensified its training sessions as they prepare for crucial continental qualifiers. The technical bench has emphasized fitness, teamwork, and tactical discipline. Fans are hopeful the renewed focus will translate into improved results on the international stage.",
+link:"https://www.bbc.com/sport"
+},
+{
+cat:"global",
+title:"Artificial Intelligence Rapidly Reshaping Global Economies",
+img:"https://images.unsplash.com/photo-1526401485004-2aa7f3b92c45",
+summary:"AI continues to disrupt industries worldwide.",
+fullText:"Artificial intelligence is increasingly transforming industries such as healthcare, finance, education, and manufacturing. Experts warn that while AI presents massive opportunities for growth and efficiency, governments must also address ethical concerns, job displacement, and data privacy to ensure sustainable adoption.",
+link:"https://www.reuters.com"
+},
+{
+cat:"sports",
+title:"Kenyan Athletes Shine on the Global Stage",
+img:"https://images.unsplash.com/photo-1518091043644-c1d4457512c6",
+summary:"Kenyan runners dominate international competitions once again.",
+fullText:"Kenyan athletes have once again showcased their dominance in long-distance running by securing top positions in international meets. Coaches attribute the success to disciplined training, altitude advantage, and strong grassroots development programs across the country.",
+link:"https://www.worldathletics.org"
+},
+{
+cat:"local",
+title:"Debate Grows Over CBC Education System",
+img:"https://images.unsplash.com/photo-1509099836639-18ba1795216d",
+summary:"Education reforms continue to spark national debate.",
+fullText:"Parents, teachers, and education experts are engaged in ongoing discussions about Kenya’s Competency-Based Curriculum (CBC). While supporters argue it encourages creativity and skills development, critics cite implementation challenges and increased costs for parents.",
+link:"https://www.standardmedia.co.ke"
+},
+{
+cat:"global",
+title:"World Leaders Convene for Climate Action Talks",
+img:"https://images.unsplash.com/photo-1451187580459-43490279c0fa",
+summary:"Climate change discussions resume at international level.",
+fullText:"Global leaders have convened for climate talks aimed at accelerating action against climate change. Key agenda items include reducing carbon emissions, financing climate adaptation projects, and supporting vulnerable countries affected by extreme weather events.",
+link:"https://www.un.org"
+}
+];
+
+/* RENDER NEWS GRID */
+const newsGrid=document.getElementById("newsGrid");
+const slider=document.getElementById("slider");
+const modal=document.getElementById("modal");
+function render(list){
+newsGrid.innerHTML="";
+list.forEach(n=>{
+newsGrid.innerHTML+=`
+<div class="news-card" onclick="openModal('${n.img}','${n.title}','${n.fullText}','${n.link}')">
+<img src="${n.img}">
+<div class="content">
+<h4>${n.title}</h4>
+<p>${n.summary}</p>
+<a href="${n.link}" target="_blank">Read full story →</a>
+</div>
+</div>`;
+});
+}
+
+/* FILTER CATEGORY */
+function filterCategory(cat){
+render(news.filter(n=>n.cat===cat));
+closeMenu();
+}
+
+/* SEARCH */
+function searchNews(val){
+render(news.filter(n=>
+n.title.toLowerCase().includes(val.toLowerCase()) ||
+n.summary.toLowerCase().includes(val.toLowerCase())
+));
+}
+
+/* MODAL */
+const modalImg=document.getElementById("modalImg");
+const modalTitle=document.getElementById("modalTitle");
+const modalText=document.getElementById("modalText");
+function openModal(img,title,text,link){
+modal.style.display="flex";
+modalImg.src=img;
+modalTitle.innerText=title;
+modalText.innerHTML=`${text}<br><br><a href="${link}" target="_blank" style="color:#ff7a18;font-weight:600">Read more from source →</a>`;
+}
+function closeModal(){modal.style.display="none"}
+
+/* AUTO SLIDER */
+news.forEach(n=>{
+slider.innerHTML+=`
+<div class="slide">
+<img src="${n.img}" style="width:100%;height:200px;object-fit:cover">
+</div>`;
+});
+setInterval(()=>{
+index=(index+1)%news.length;
+slider.style.transform=`translateX(-${index*100}%)`;
+},4000);
+
+/* INIT */
+render(news);
+</script>
+</body>
+</html>
